@@ -1,0 +1,10 @@
+# Fichiers exclus du contexte envoye au moteur Docker
+.git
+.github
+.venv
+*.pyc
+__pycache__/
+.pytest_cache/
+*.db
+k8s/
+.env
