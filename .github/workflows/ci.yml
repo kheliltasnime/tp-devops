@@ -3,48 +3,48 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main] # déclenche à chaque push sur main
   pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: [main] # déclenche à chaque Pull Request ciblant main
+  workflow_dispatch: # permet un lancement manuel depuis l'onglet Actions
 
 jobs:
-  # Job 1 : integration continue (lint + tests)
+  # Job 1 : intégration continue (lint + tests)
   test:
     name: Lint et tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest # machine virtuelle Ubuntu neuve fournie par GitHub
     steps:
-      - name: Recuperer le code
-        uses: actions/checkout@v4
+      - name: Récupérer le code
+        uses: actions/checkout@v4 # clone le dépôt sur le runner
 
       - name: Installer Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          cache: 'pip'
+          python-version: '3.11' # entre guillemets pour garder la chaîne "3.11"
+          cache: 'pip' # met en cache les paquets pip pour accélérer les builds
 
-      - name: Installer les dependances
+      - name: Installer les dépendances
         run: pip install -r requirements.txt
 
       - name: Analyse statique (flake8)
         run: flake8 app/ tests/ --max-line-length=120
 
-      - name: Tests unitaires et d'integration
+      - name: Tests unitaires et d'intégration
         run: python -m pytest tests/ -v --cov=app --cov-report=term-missing
 
-  # Job 2 : deploiement continu conditionnel vers staging
+  # Job 2 : déploiement continu conditionnel vers staging
   deploy:
-    name: Deploiement staging
-    needs: test
-    if: github.ref == 'refs/heads/main'
+    name: Déploiement staging
+    needs: test # ne démarre que si le job "test" a réussi
+    if: github.ref == 'refs/heads/main' # uniquement sur main (ignoré sur une Pull Request)
     runs-on: ubuntu-latest
-    environment: staging
+    environment: staging # trace le déploiement dans l'environnement staging
     steps:
-      - name: Recuperer le code
+      - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Simuler un deploiement
+      - name: Simuler un déploiement
         run: |
-          echo "Deploiement de la version ${{ github.sha }} vers l'environnement de staging..."
+          echo "Déploiement de la version ${{ github.sha }} vers l'environnement de staging..."
           echo "Auteur du commit : ${{ github.actor }}"
-          echo "Deploiement termine."
+          echo "Déploiement terminé."
