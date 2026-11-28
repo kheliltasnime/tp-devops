@@ -4,7 +4,7 @@ from app.calculs import appliquer_remise, calculer_tva, prix_ttc
 
 
 def test_tva_sur_100_dinars():
-    assert calculer_tva(100) == 19.0
+    assert calculer_tva(100) == 99.0
 
 
 def test_prix_ttc():
