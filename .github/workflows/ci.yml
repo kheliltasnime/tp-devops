@@ -1,14 +1,50 @@
+# Pipeline CI/CD du TP 1
 name: CI
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
+  # Job 1 : integration continue (lint + tests)
   test:
+    name: Lint et tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
-      - run: pip install -r requirements.txt flake8
-      - run: flake8 app tests --max-line-length=120
-      - run: python -m pytest tests/ -v
+
+      - name: Installer les dependances
+        run: pip install -r requirements.txt
+
+      - name: Analyse statique (flake8)
+        run: flake8 app/ tests/ --max-line-length=120
+
+      - name: Tests unitaires et d'integration
+        run: python -m pytest tests/ -v --cov=app --cov-report=term-missing
+
+  # Job 2 : deploiement continu conditionnel vers staging
+  deploy:
+    name: Deploiement staging
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Simuler un deploiement
+        run: |
+          echo "Deploiement de la version ${{ github.sha }} vers l'environnement de staging..."
+          echo "Auteur du commit : ${{ github.actor }}"
+          echo "Deploiement termine."
